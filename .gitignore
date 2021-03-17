@@ -1,0 +1,7 @@
+build
+.cproject
+.project
+.settings
+*.mp4
+
+storage
