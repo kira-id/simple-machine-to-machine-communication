@@ -8,9 +8,14 @@
 #ifndef SIBAWEL_H_
 #define SIBAWEL_H_
 
+
+// XMPP account
+#define XMPP_JID "test_bot@localhost"
+#define XMPP_PASS "1234567890"
+
 // editable variables
 #define PARENT_DIR "/mnt/7E8EEE0F8EEDBFAF/project/walet/walet-mocksibawel/storage"
-#define METADATA_DB_PATH PARENT_DIR "/metadata"
+#define SIBAWEL_DB_PATH PARENT_DIR "/sibawel"
 #define MIN_THRESHOLD_TO_STORE 500
 
 

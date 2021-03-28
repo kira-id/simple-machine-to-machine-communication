@@ -1,95 +1,50 @@
-#include "opencv2/opencv.hpp"
-#include <opencv2/core.hpp>
-#include <opencv2/imgproc/imgproc.hpp>
+/*
+ * The mock sibawel is just sibawel without real camera input.
+ */
+
 #include <iostream>
 #include <ctime>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
+#include <map>
+#include <set>
 #include <string>
-#include <sqlite3.h>
+#include <thread>
+
+// opencv library
+#include "opencv2/opencv.hpp"
+#include <opencv2/core.hpp>
+#include <opencv2/imgproc/imgproc.hpp>
+
+// boost library
 #include <boost/iostreams/filtering_streambuf.hpp>
 #include <boost/iostreams/copy.hpp>
 #include <boost/iostreams/filter/zlib.hpp>
-#include "boost/date_time/posix_time/posix_time.hpp"
+#include <boost/date_time/posix_time/posix_time.hpp>
 #include <boost/iostreams/filtering_stream.hpp>
-#include "waletutils/utils.h"
-#include "sqlite_helper.h"
-#include <cpprest/http_listener.h>
-#include <cpprest/json.h>
-#include "sibawel.h"
-#pragma comment(lib, "cpprest_2_10")
+#include <boost/accumulators/accumulators.hpp>
+#include <boost/accumulators/statistics/stats.hpp>
+#include <boost/accumulators/statistics/mean.hpp>
+#include <boost/accumulators/statistics/variance.hpp>
 
-using namespace web;
-using namespace web::http;
-using namespace web::http::experimental::listener;
+// local library
+#include "waletutils/utils.h"
+#include "helpers/sqlite_helper.h"
+#include "helpers/http_helper.h"
+#include "helpers/xmpp_helper.h"
+#include "sibawel.h"
+
 using namespace std;
 using namespace cv;
 using namespace boost::iostreams;
+using namespace boost::accumulators;
 
 
-#define TRACE(msg)            wcout << msg
-#define TRACE_ACTION(a, k, v) wcout << a << L" (" << k << L", " << v << L")\n"
-
-
-
-static int callback(void *NotUsed, int argc, char **argv, char **azColName) {
-   int i;
-   for(i = 0; i<argc; i++) {
-      printf("%s = %s\n", azColName[i], argv[i] ? argv[i] : "NULL");
-   }
-   printf("\n");
-   return 0;
-}
-
-
-
-
-
-int main(){
+int run_image(SQLHelper* sql_helper) {
   // Create a VideoCapture object and open the input file
   // If the input is the web camera, pass 0 instead of the video file name
   VideoCapture cap("test_0.mp4");
-
-  // Initiate SQL Object
-  sqlite3 *metadata_db;
-  char *zErrMsg = 0;
-  int rc;
-
-  // create directory if does not exist
-  // Creating a directory
-  if (mkdir(PARENT_DIR, FILE_PERMISSION) == -1) {
-    if (errno != 17) {  // errno 17 means directory exists
-      cerr << format("Error creating {} with errno: {}", PARENT_DIR, errno);
-    }
-  }
-  if (mkdir(PARENT_DIR "/images", FILE_PERMISSION) == -1) {
-    if (errno != 17) {  // errno 17 means directory exists
-      cerr << format("Error creating {} with errno: {}", PARENT_DIR "/images", errno);
-
-    }
-  }
-
-  // Open database
-  rc = sqlite3_open(METADATA_DB_PATH, &metadata_db);
-
-  if (rc) {
-     fprintf(stderr, "Can't open database: %s\n", sqlite3_errmsg(metadata_db));
-     return(0);
-  } else {
-     fprintf(stdout, "Opened database successfully\n");
-  }
-
-  // Create table in case does not exist
-  /* Execute SQL statement */
-  rc = sqlite3_exec(metadata_db, METADATA_TABLE_SQL, callback, 0, &zErrMsg);
-
-  if( rc != SQLITE_OK ){
-     fprintf(stderr, "SQL error: %s\n", zErrMsg);
-     sqlite3_free(zErrMsg);
-  } else {
-     fprintf(stdout, "Table created successfully\n");
-  }
 
   // Check if camera opened successfully
   if(!cap.isOpened()){
@@ -97,15 +52,12 @@ int main(){
     return(-1);
   }
 
-  sqlite3_stmt* pInsertMetadataStmt = NULL;
-  rc = sqlite3_prepare_v2(metadata_db, INSERT_METADATA_SQL, -1,
-      &pInsertMetadataStmt, 0);
-  if (rc != SQLITE_OK) {
-    cerr << "Could not prepare statement. rc: " << rc << endl;
-  }
+  // declare variables for the loop
+  Mat prev_frame = Mat::zeros(RES_HEIGHT, RES_WIDTH, CV_8U);
+  auto prev_time = boost::posix_time::microsec_clock::universal_time();
+  accumulator_set<double, stats<tag::mean, tag::variance>> motion_level_acc;
 
-  Mat frame_before = Mat::zeros(RES_HEIGHT, RES_WIDTH, CV_8U);
-  while(1){
+  while (1) {
     Mat frame;
     // Capture frame-by-frame
     cap >> frame;
@@ -120,45 +72,77 @@ int main(){
     cvtColor(frame, frame, cv::COLOR_BGR2GRAY);
 
     // detect motion to decide if the frame is to be stored
-    Mat absolute_diff;
-    absdiff(frame, frame_before, absolute_diff);
-    absolute_diff /= 255;  // normalize
-    double change_val = sum(absolute_diff)[0];
-    frame_before = frame;
+    Mat absolute_diff, binary_diff;
+    absdiff(frame, prev_frame, absolute_diff);
 
-    // save the frame to file if motion is detected
-    if (change_val >= MIN_THRESHOLD_TO_STORE) {
-      string uuid = boost::posix_time::to_simple_string(
-          boost::posix_time::microsec_clock::universal_time());
+    threshold(absolute_diff, binary_diff, 255 * 0.3, 1, 0);
 
-      ofstream output_file(PARENT_DIR "/images/" + uuid, ios_base::out|ios_base::binary);
-      filtering_ostream out;
-      out.push(zlib_compressor(zlib::best_speed));
-      out.push(output_file);
-      out.write(reinterpret_cast<const char*>(frame.data), RES_WIDTH * RES_HEIGHT);
+    double change_val = cv::sum(binary_diff)[0] / (RES_WIDTH * RES_HEIGHT);
+    prev_frame = frame;
 
-      // store metadata of this event to sqlite3 db
-      rc = sqlite3_bind_int(pInsertMetadataStmt, 1, change_val);
-      rc &= sqlite3_bind_int(pInsertMetadataStmt, 2, 1);
-      rc &= sqlite3_bind_text(pInsertMetadataStmt, 3, uuid.c_str(),
-          uuid.length(), SQLITE_STATIC);
+    // check every minute to store to the database
+    auto curr_time = boost::posix_time::microsec_clock::universal_time();
+    motion_level_acc(change_val);
 
-      if (rc != SQLITE_OK) {
-        cerr << "Could not bind statement. rc: " << rc << endl;
+    if ((curr_time - prev_time).seconds() == 1) {  // store to DB every minute
+      // store in database via SQL
+      double _mean = boost::accumulators::mean(motion_level_acc);
+      double _variance = boost::accumulators::variance(motion_level_acc);
+      string prev_time_str = boost::posix_time::to_simple_string(prev_time);
+      string curr_time_str = boost::posix_time::to_simple_string(curr_time);
+
+      if (sql_helper->insert_metadata_db(_mean, _variance, prev_time_str.c_str(),
+          curr_time_str.c_str(), prev_time_str.length(), curr_time_str.length())) {
+        cerr << "Cannot insert metadata to db" << endl;
       }
 
-      rc = sqlite3_step(pInsertMetadataStmt);
-      if (rc != SQLITE_DONE) {
-        cerr << "Could not step (execute) stmt. rc: " << rc << endl;
-      }
-
-      sqlite3_reset(pInsertMetadataStmt);
+      motion_level_acc = {};
+      prev_time = curr_time;
+    } else if ((curr_time - prev_time).seconds() > 1) {
+      // reset time if there is a lag (> 1 minute)
+      prev_time = curr_time;
     }
+
+//Some things to be done here are:
+//- Process raw via sipintar API
+//- Store metadata per minute
   }
 
   // When everything done, release the video capture object
   cap.release();
-  sqlite3_close(metadata_db);
+}
 
-  return 0;
+
+int main(){
+//Some things to be done here are:
+//- Run XMPP concurrently with the main image recording to communicate with client
+//- Run local HTTP Server for fallback
+
+//  HttpServer server("http://0.0.0.0:15143/");
+
+  SQLHelper* sql_helper = new SQLHelper(SIBAWEL_DB_PATH, XMPP_JID, XMPP_PASS,
+      sizeof(XMPP_JID) - 1, sizeof(XMPP_PASS) - 1);
+
+  // create directory if does not exist
+    // Creating a directory
+  if (mkdir(PARENT_DIR, FILE_PERMISSION) == -1) {
+    if (errno != 17) {  // errno 17 means directory exists
+      cerr << format("Error creating {} with errno: {}", PARENT_DIR, errno);
+    }
+  }
+
+  // initiate XMPP jid
+  char* xmpp_jid = (char*) calloc(255, sizeof(char));
+  char* xmpp_pass = (char*) calloc(255, sizeof(char));
+  sql_helper->get_property_db(XMPP_JID_TAG, sizeof(XMPP_JID_TAG) - 1, xmpp_jid);
+  sql_helper->get_property_db(XMPP_PASS_TAG, sizeof(XMPP_PASS_TAG) - 1, xmpp_pass);
+
+  thread xmpp_thread(initiate_xmpp_client, reinterpret_cast<const char*>(xmpp_jid),
+      reinterpret_cast<const char*>(xmpp_pass));
+  thread image_thread(run_image, sql_helper);
+  xmpp_thread.join();
+  image_thread.join();
+
+  delete(sql_helper);
+  return (0);
 }
