@@ -33,9 +33,13 @@ Table `properties`
  
 # XMPP Message Structure
  - id : the unique id of the message transaction
- - method : REST API method
+ - method (optional) : REST API method (only for request)
  - status (optional) : (only for response)
  - version : the version of this message standard
  - path (optional) : (only for request)
  - {data}...
+ 
+## Request {data} for POST, get_main_data
+ - start_date
+ - end_date
  

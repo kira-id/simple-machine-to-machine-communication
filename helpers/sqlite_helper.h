@@ -39,13 +39,6 @@
 #define SELECT_ALL_BY_DATE "SELECT * FROM metadata"\
   " WHERE insert_on BETWEEN ?1 AND ?2;"
 
-#define SELECT_PROPERTY_VALUE "SELECT * FROM metadata"\
-  " WHERE insert_on BETWEEN ?1 AND ?2;"
-
-#define IMPORTANT_METADATA_BY_DATE "SELECT COUNT(*)"\
-  ", AVG(motion_level), insert_on FROM metadata WHERE "\
-  "insert_on BETWEEN ?1 AND ?2 GROUP BY insert_on ORDER BY insert_on;"
-
 
 /*
  * Class and function declaratikon

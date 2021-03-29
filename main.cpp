@@ -131,14 +131,7 @@ int main(){
     }
   }
 
-  // initiate XMPP jid
-  char* xmpp_jid = (char*) calloc(255, sizeof(char));
-  char* xmpp_pass = (char*) calloc(255, sizeof(char));
-  sql_helper->get_property_db(XMPP_JID_TAG, sizeof(XMPP_JID_TAG) - 1, xmpp_jid);
-  sql_helper->get_property_db(XMPP_PASS_TAG, sizeof(XMPP_PASS_TAG) - 1, xmpp_pass);
-
-  thread xmpp_thread(initiate_xmpp_client, reinterpret_cast<const char*>(xmpp_jid),
-      reinterpret_cast<const char*>(xmpp_pass));
+  thread xmpp_thread(initiate_xmpp_client, sql_helper);
   thread image_thread(run_image, sql_helper);
   xmpp_thread.join();
   image_thread.join();

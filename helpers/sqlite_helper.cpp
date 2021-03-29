@@ -207,8 +207,6 @@ int SQLHelper::get_metadata_db_from_datetime(const char* start_datetime, const c
   outputValue["last_data_datetime"] = last_data_datetimes;
   outputValue["insert_on"] = insert_ons;
 
-  cout << outputValue.dump() << endl;
-
   sqlite3_finalize(pSelectSQLStmt);
 
   return (0);

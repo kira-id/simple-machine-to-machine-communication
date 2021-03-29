@@ -50,4 +50,6 @@ target_link_libraries(mocksibawel PRIVATE cpprestsdk::cpprest)
 target_link_libraries(mocksibawel PRIVATE nlohmann_json::nlohmann_json)
 
 # set the target includes
-target_include_directories(mocksibawel PUBLIC /usr/local/include externals/nlohmann_json/include/nlohmann)
+target_include_directories(mocksibawel PUBLIC 
+	/usr/local/include 
+	externals/nlohmann_json/include)
