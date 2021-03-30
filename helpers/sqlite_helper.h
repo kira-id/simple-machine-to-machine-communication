@@ -34,7 +34,7 @@
 
 #define SELECT_METADATA_SQL "SELECT id, avg_motion_level, var_motion_level, "\
   "first_data_datetime, last_data_datetime, insert_on FROM metadata "\
-  "WHERE first_data_datetime >= ?1 AND last_data_datetime <= ?2"
+  "WHERE insert_on >= ?1 AND insert_on <= ?2"
 
 #define SELECT_ALL_BY_DATE "SELECT * FROM metadata"\
   " WHERE insert_on BETWEEN ?1 AND ?2;"

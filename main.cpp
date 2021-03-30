@@ -88,8 +88,8 @@ int run_image(SQLHelper* sql_helper) {
       // store in database via SQL
       double _mean = boost::accumulators::mean(motion_level_acc);
       double _variance = boost::accumulators::variance(motion_level_acc);
-      string prev_time_str = boost::posix_time::to_simple_string(prev_time);
-      string curr_time_str = boost::posix_time::to_simple_string(curr_time);
+      string prev_time_str = boost::posix_time::to_iso_extended_string(prev_time);
+      string curr_time_str = boost::posix_time::to_iso_extended_string(curr_time);
 
       if (sql_helper->insert_metadata_db(_mean, _variance, prev_time_str.c_str(),
           curr_time_str.c_str(), prev_time_str.length(), curr_time_str.length())) {

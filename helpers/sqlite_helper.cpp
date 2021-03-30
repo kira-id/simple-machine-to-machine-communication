@@ -180,24 +180,17 @@ int SQLHelper::get_metadata_db_from_datetime(const char* start_datetime, const c
   list<int> ids;
   list<double> avg_motion_levels;
   list<double> var_motion_levels;
-  list<const char*> first_data_datetimes;
-  list<const char*> last_data_datetimes;
-  list<const char*> insert_ons;
+  list<string> first_data_datetimes;
+  list<string> last_data_datetimes;
+  list<string> insert_ons;
   while ((rc = sqlite3_step(pSelectSQLStmt)) == SQLITE_ROW) {
-    int id = sqlite3_column_int(pSelectSQLStmt, 0);
-    double avg_motion_level = sqlite3_column_double(pSelectSQLStmt, 1);
-    double var_motion_level = sqlite3_column_double(pSelectSQLStmt, 2);
-    const char* first_data_datetime = reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 3));
-    const char* last_data_datetime = reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 4));
-    const char* insert_on = reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 5));
-
     // push back
-    ids.push_back(id);
-    avg_motion_levels.push_back(avg_motion_level);
-    var_motion_levels.push_back(var_motion_level);
-    first_data_datetimes.push_back(first_data_datetime);
-    last_data_datetimes.push_back(last_data_datetime);
-    insert_ons.push_back(insert_on);
+    ids.push_back(sqlite3_column_int(pSelectSQLStmt, 0));
+    avg_motion_levels.push_back(sqlite3_column_double(pSelectSQLStmt, 1));
+    var_motion_levels.push_back(sqlite3_column_double(pSelectSQLStmt, 2));
+    first_data_datetimes.push_back(reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 3)));
+    last_data_datetimes.push_back(reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 4)));
+    insert_ons.push_back(reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 5)));
   }
 
   outputValue["id"] = ids;
