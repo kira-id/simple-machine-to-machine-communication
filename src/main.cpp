@@ -1,6 +1,14 @@
-/*
- * The mock sibawel is just sibawel without real camera input.
- */
+////////////////////////////////////////////////////////////////////////////////
+// The mock sibawel is just sibawel without real camera input.
+// 
+// Copyright 2021 Samuel Matthew Koesnadi
+// 
+// File path: main.cpp
+// Project name: walet-mocksibawel
+// 
+// This code is intended for commercial use. All rights reserved to the owner listed here. 
+// Redistribution and modification from third party are prohibited.
+////////////////////////////////////////////////////////////////////////////////
 
 #include <iostream>
 #include <ctime>
@@ -41,7 +49,7 @@ using namespace boost::iostreams;
 using namespace boost::accumulators;
 
 
-int run_image(SQLHelper* sql_helper) {
+void run_image(SQLHelper* sql_helper) {
   // Create a VideoCapture object and open the input file
   // If the input is the web camera, pass 0 instead of the video file name
   VideoCapture cap("test_0.mp4");
@@ -49,7 +57,6 @@ int run_image(SQLHelper* sql_helper) {
   // Check if camera opened successfully
   if(!cap.isOpened()){
     cout << "Error opening video stream or file" << endl;
-    return(-1);
   }
 
   // declare variables for the loop
@@ -98,7 +105,7 @@ int run_image(SQLHelper* sql_helper) {
 
       motion_level_acc = {};
       prev_time = curr_time;
-    } else if ((curr_time - prev_time).seconds() > 1) {
+    } else if ((curr_time - prev_time).seconds() > 1) {  // TODO: change this to minute
       // reset time if there is a lag (> 1 minute)
       prev_time = curr_time;
     }
@@ -113,7 +120,7 @@ int run_image(SQLHelper* sql_helper) {
 }
 
 
-int main(){
+int main_sibawel(){
 //Some things to be done here are:
 //- Run XMPP concurrently with the main image recording to communicate with client
 //- Run local HTTP Server for fallback
@@ -138,4 +145,13 @@ int main(){
 
   delete(sql_helper);
   return (0);
+}
+
+
+// global entry point
+int main(int argc, char *argv[]) {
+	(void) argc;
+	(void) argv;
+
+	return (main_sibawel());
 }

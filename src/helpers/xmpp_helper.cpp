@@ -111,12 +111,12 @@ int message_handler(xmpp_conn_t *const conn,
   unordered_map<size_t, msg_handler_t> msg_handler_map =
       userdata->msg_handler_map;
 
-  xmpp_stanza_t *body, *reply;
+  xmpp_stanza_t *reply;
   const char *type;
   char *intext;
   nlohmann::json reply_json;
   int quit = 0;
-  bool err;
+  bool err = false;
 
   type = xmpp_stanza_get_type(stanza);
   if (type != nullptr && strcmp(type, "error") == 0)
@@ -172,7 +172,7 @@ int message_handler(xmpp_conn_t *const conn,
   if (quit)
       xmpp_disconnect(conn);
 
-  return (true);
+  return (!err);
 }
 
 /* define a handler for connection events */

@@ -1,8 +1,9 @@
 /*
- * sqlite_helper.cpp
+ * Helper for SQLite
  *
- *  Created on: Mar 16, 2021
- *      Author: radoxpi
+ * Copyright 2021 Samuel Matthew Koesnadi
+ * Created on: Mar 16, 2021
+ *
  */
 
 #include <iostream>
@@ -19,11 +20,9 @@ using namespace boost;
 
 
 SQLHelper::SQLHelper (const char* file_path, const char* xmpp_jid, const char* xmpp_pass, int xmpp_jid_len, int xmpp_pass_len) {
-  // Open metadata database
-  sqlite3_stmt* pInsertSQLStmt = nullptr;
   char *zErrMsg = 0;
-  int rc;
 
+  // Open metadata database
   if (sqlite3_open(file_path, &sibawel_db)) {
      cerr <<  "sibawel_db database cannot be opened: " << sqlite3_errmsg(sibawel_db);
      // TODO: a proper error handling if needed
@@ -67,11 +66,10 @@ SQLHelper::~SQLHelper () {
 
 int SQLHelper::set_property_db(const char* property, const char* value, int property_len, int value_len) {
   sqlite3_stmt* pInsertSQLStmt = nullptr;
-  char *zErrMsg = 0;
-  int rc;
+  int rc = SQLITE_OK;
 
-  if (sqlite3_prepare_v2(sibawel_db, INSERT_PROPERTY_SQL, -1,
-      &pInsertSQLStmt, 0) != SQLITE_OK) {
+  if ((rc = sqlite3_prepare_v2(sibawel_db, INSERT_PROPERTY_SQL, -1,
+	  &pInsertSQLStmt, 0)) != SQLITE_OK) {
     cerr << "Could not prepare statement. rc: " << rc << endl;
     return (-1);
   }
@@ -95,44 +93,45 @@ int SQLHelper::set_property_db(const char* property, const char* value, int prop
 
 int SQLHelper::get_property_db(const char* property, int property_len, char* outputValue) {
   sqlite3_stmt* pSelectSQLStmt = nullptr;
-  char *zErrMsg = 0;
-  const char *tempValue = nullptr;
-  int rc;
+  int rc = SQLITE_OK;
 
   if (outputValue == nullptr) {
     throw runtime_error("OutputValue is not allocated");
   }
 
-  if (sqlite3_prepare_v2(sibawel_db, SELECT_PROPERTY_SQL, -1,
-      &pSelectSQLStmt, 0) != SQLITE_OK) {
+  if ((rc = sqlite3_prepare_v2(sibawel_db, SELECT_PROPERTY_SQL, -1,
+      &pSelectSQLStmt, 0)) != SQLITE_OK) {
     cerr << "Could not prepare statement. rc: " << rc << endl;
     return (-1);
   }
 
-  if (sqlite3_bind_text(pSelectSQLStmt, 1, property, property_len, SQLITE_STATIC) != SQLITE_OK) {
-    cerr << format("Could not bind SQL statement to get property %1%. rc: %3%") % property % rc << endl;
+  if ((rc = sqlite3_bind_text(pSelectSQLStmt, 1, property, property_len, SQLITE_STATIC)) != SQLITE_OK) {
+    cerr << format("Could not bind SQL statement to get property %1%. rc: %2%") % property % rc << endl;
     return (-1);
   }
 
-  while ((rc = sqlite3_step(pSelectSQLStmt)) == SQLITE_ROW) {
-    tempValue = reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 0));
+  if (sqlite3_step(pSelectSQLStmt) == SQLITE_ROW) {
+    const char *tempValue = reinterpret_cast<const char*>(sqlite3_column_text(pSelectSQLStmt, 0));
+
+    // copy the string to the placeholder
+    strncpy (outputValue, tempValue, 255);
+  } else {
+    cerr << format("There is no property %1%") % property << endl;
+
+    return (-1);
   }
 
   sqlite3_finalize(pSelectSQLStmt);
-
-  // copy the string to the placeholder
-  strcpy (outputValue, tempValue);
 
   return (0);
 }
 
 int SQLHelper::insert_metadata_db(double mean, double variance, const char* prev_time, const char* curr_time, int prev_time_len, int curr_time_len) {
   sqlite3_stmt* pInsertSQLStmt = nullptr;
-  char *zErrMsg = 0;
-  int rc;
+  int rc = SQLITE_OK;
 
-  if (sqlite3_prepare_v2(sibawel_db, INSERT_METADATA_SQL, -1,
-      &pInsertSQLStmt, 0) != SQLITE_OK) {
+  if ((rc = sqlite3_prepare_v2(sibawel_db, INSERT_METADATA_SQL, -1,
+      &pInsertSQLStmt, 0)) != SQLITE_OK) {
     cerr << "Could not prepare statement. rc: " << rc << endl;
     return (-1);
   }
@@ -159,12 +158,10 @@ int SQLHelper::insert_metadata_db(double mean, double variance, const char* prev
 
 int SQLHelper::get_metadata_db_from_datetime(const char* start_datetime, const char* end_datetime, int start_datetime_len, int end_datetime_len, nlohmann::json& outputValue) {
   sqlite3_stmt* pSelectSQLStmt = nullptr;
-  char *zErrMsg = 0;
-  const char *tempValue = nullptr;
-  int rc;
+  int rc = SQLITE_OK;
 
-  if (sqlite3_prepare_v2(sibawel_db, SELECT_METADATA_SQL, -1,
-      &pSelectSQLStmt, 0) != SQLITE_OK) {
+  if ((rc = sqlite3_prepare_v2(sibawel_db, SELECT_METADATA_SQL, -1,
+      &pSelectSQLStmt, 0)) != SQLITE_OK) {
     cerr << "Could not prepare statement to get metadata. rc: " << rc << endl;
     return (-1);
   }
@@ -173,7 +170,7 @@ int SQLHelper::get_metadata_db_from_datetime(const char* start_datetime, const c
   rc |= sqlite3_bind_text(pSelectSQLStmt, 2, end_datetime, end_datetime_len, SQLITE_STATIC);
 
   if (rc != SQLITE_OK) {
-    cerr << format("Could not bind SQL statement to get metadata. rc: %3%") % rc << endl;
+    cerr << format("Could not bind SQL statement to get metadata. rc: %1%") % rc << endl;
     return (-1);
   }
 

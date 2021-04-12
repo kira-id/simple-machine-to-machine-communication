@@ -1,3 +1,14 @@
+/*******************************************************************************
+ * (file description)
+ * 
+ * Copyright 2021 Samuel Matthew Koesnadi
+ * 
+ * File path: helpers/exception_helper.h
+ * Project name: walet-mocksibawel
+ * 
+ * This code is intended for commercial use. All rights reserved to the owner listed here. 
+ * Redistribution and modification from third party are prohibited.
+ ******************************************************************************/
 /*
  * exception_helper.h
  *
