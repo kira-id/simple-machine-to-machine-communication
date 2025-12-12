@@ -1,136 +1,123 @@
-# Simple Machine-to-Machine Communication for Embedded Devices
+# Embedded Motion-Triggered Data Collection and Distribution
 
-Si Bawel is a lightweight, on-premise solution for collecting, processing, and distributing motion-triggered data over local WiFi or the internet. Designed for resource-constrained devices like the Raspberry Pi Zero W, it captures and stores only motion-detected images, minimizing storage and bandwidth usage.
+Si Bawel is a lightweight C++ framework for embedded devices that captures, stores, and distributes motion-triggered images with minimal resource usage. It runs on-premise and uses XMPP for machine-to-machine communication, making it ideal for bandwidth-constrained environments.
 
 ## Why This Repository
 
-This repository provides a practical, embedded-friendly framework for motion-triggered data collection and distribution. It is ideal for scenarios where:
-- **Bandwidth is limited**: Only motion-triggered images are stored and transmitted.
-- **Privacy is a concern**: Data processing happens on-premise, reducing reliance on cloud services.
-- **Resource efficiency is critical**: Optimized for low-power devices like the Raspberry Pi Zero W.
+This repository provides a practical solution for motion-triggered data collection on resource-limited devices:
+- **Bandwidth efficiency**: Only motion-detected images are processed and transmitted
+- **On-premise processing**: All data handling occurs locally, eliminating cloud dependencies
+- **Embedded-friendly**: Optimized for low-power devices like Raspberry Pi Zero W
+- **XMPP communication**: Standardized protocol for machine-to-machine messaging
 
 ## Background
 
-Si Bawel addresses the need for efficient, on-premise data collection and distribution in environments where continuous recording is impractical. By focusing on motion-triggered events, it reduces storage and processing overhead while ensuring relevant data is captured and distributed.
+Si Bawel addresses scenarios where continuous video recording is impractical due to storage, bandwidth, or power constraints. By focusing exclusively on motion-triggered events, it reduces resource usage while capturing relevant data. The system uses SQLite for local storage and XMPP for communication, providing a complete on-premise solution.
 
 ## Use Cases
 
-- **Security Monitoring**: Capture and distribute images only when motion is detected.
-- **Wildlife Observation**: Monitor remote locations with minimal power and bandwidth usage.
-- **Industrial Monitoring**: Track equipment or processes where motion indicates significant events.
+- **Remote security monitoring**: Capture and transmit images only when motion is detected
+- **Wildlife research**: Monitor remote locations with minimal power consumption
+- **Industrial equipment monitoring**: Track machinery where motion indicates operational status
+- **IoT sensor networks**: Distribute motion-triggered data across device networks
 
 ## Quick Start
 
-1. **Install Dependencies**:
-   ```bash
-   sudo apt-get install libboost-all-dev
-   sudo apt-get install sqlite3 libsqlite3-dev
-   ```
-
-2. **Build and Run**:
-   ```bash
-   mkdir build && cd build
-   cmake ..
-   make
-   ./sibawel
-   ```
+```bash
+sudo apt-get install libboost-all-dev sqlite3 libsqlite3-dev
+mkdir build && cd build
+cmake ..
+make
+./sibawel
+```
 
 ## Detailed Installation and Usage
 
-### Installation
+### Dependencies
 
-1. **Dependencies**:
-   - **Boost**: Required for various utilities and networking.
-     ```bash
-     sudo apt-get install libboost-all-dev
-     ```
-   - **SQLite3**: Used for local data storage.
-     ```bash
-     sudo apt-get install sqlite3 libsqlite3-dev
-     ```
+The project requires:
+- **Boost libraries** (for networking and utilities):
+  ```bash
+  sudo apt-get install libboost-all-dev
+  ```
+- **SQLite3** (for local data storage):
+  ```bash
+  sudo apt-get install sqlite3 libsqlite3-dev
+  ```
 
-2. **Building**:
-   - Navigate to the repository root.
-   - Create a build directory and navigate into it:
-     ```bash
-     mkdir build && cd build
-     ```
-   - Run CMake to configure the build:
-     ```bash
-     cmake ..
-     ```
-   - Compile the project:
-     ```bash
-     make
-     ```
+### Building
 
-3. **Running**:
-   - Execute the compiled binary:
-     ```bash
-     ./sibawel
-     ```
+1. Create and enter build directory:
+   ```bash
+   mkdir build && cd build
+   ```
+2. Configure with CMake:
+   ```bash
+   cmake ..
+   ```
+3. Compile:
+   ```bash
+   make
+   ```
+
+### Running
+
+Execute the compiled binary:
+```bash
+./sibawel
+```
 
 ### Configuration
 
-Si Bawel uses an SQLite database (`sibawel_db`) to store metadata and properties. The database structure includes:
+Si Bawel uses an SQLite database (`sibawel_db`) with two main tables:
 
-#### Database Structure
+**Metadata table** (stores motion detection data):
+- `id`: Record identifier
+- `avg_motion_level`: Average motion level
+- `var_motion_level`: Motion level variance
+- `first_data_datetime`: First detection timestamp
+- `last_data_datetime`: Last detection timestamp
+- `insert_on`: Record creation timestamp
 
-- **Table `metadata`**:
-  - `id INTEGER`
-  - `avg_motion_level MEDIUMINT`
-  - `var_motion_level MEDIUMINT`
-  - `first_data_datetime DATETIME`
-  - `last_data_datetime DATETIME`
-  - `insert_on DATETIME DEFAULT`
+**Properties table** (stores configuration):
+- `id`: Property identifier
+- `property`: Property name (e.g., `xmpp_jid`, `xmpp_pass`)
+- `value`: Property value
 
-- **Table `properties`**:
-  - `id INTEGER`
-  - `property VARCHAR(255)`
-  - `value VARCHAR(255)`
+### Communication Protocol
 
-#### Properties
+The system uses XMPP for machine-to-machine communication with this message structure:
+- `id`: Transaction identifier
+- `method`: REST API method (for requests)
+- `status`: Response status
+- `version`: Protocol version
+- `path`: API endpoint
+- `data`: Payload containing:
+  - `start_date`: Data retrieval start time
+  - `end_date`: Data retrieval end time
 
-- `xmpp_jid`: XMPP Jabber ID for communication.
-- `xmpp_pass`: XMPP password for authentication.
-- Additional properties for camera settings and other configurations.
+## Current Implementation
 
-### Communication
+- **Motion detection**: Basic image-based motion detection
+- **Data storage**: SQLite database for metadata and properties
+- **XMPP client**: Full implementation for machine-to-machine communication
+- **HTTP server**: Basic implementation (currently commented out in main code)
+- **Testing**: Unit tests for core functionality
 
-Si Bawel uses XMPP for machine-to-machine communication. The message structure includes:
+## Limitations
 
-- `id`: Unique identifier for the message transaction.
-- `method` (optional): REST API method (for requests).
-- `status` (optional): Status (for responses).
-- `version`: Version of the message standard.
-- `path` (optional): Path (for requests).
-- `data`: Additional data fields.
-
-#### Example Request for POST `get_main_data`
-
-- `start_date`: Start date for data retrieval.
-- `end_date`: End date for data retrieval.
-
-## Development Progress
-
-- **Core Functionality**: Motion detection, data storage, and XMPP communication are implemented.
-- **HTTP Server**: Basic HTTP server support is included but commented out in the main code.
-- **Testing**: Unit tests are available for core functionalities.
-
-## What This Repository Does Not Yet Solve
-
-- **Advanced Motion Detection**: Currently, basic motion detection is implemented. Advanced algorithms for better accuracy are not included.
-- **Scalability**: The solution is optimized for single-device use. Multi-device coordination and load balancing are not addressed.
-- **Cloud Integration**: While data can be distributed over the internet, direct cloud storage integration is not provided.
+- **Single-device focus**: Not designed for multi-device coordination
+- **Basic motion detection**: Uses simple algorithms without advanced computer vision
+- **No cloud integration**: Designed for on-premise use only
+- **Limited HTTP features**: Web server functionality is minimal
 
 ## Contributing
 
-Contributions are welcome! Please follow these steps:
-
-1. **Fork the Repository**: Create your own fork of the repository.
-2. **Create a Branch**: Make your changes in a new branch.
-3. **Submit a Pull Request**: Open a pull request with a clear description of your changes.
+Contributions are welcome through the standard GitHub workflow:
+1. Fork the repository
+2. Create a feature branch
+3. Submit a pull request with clear documentation
 
 ## License
 
-This project is licensed under the Apache License 2.0. See the [LICENSE](LICENSE) file for details.
+Apache License 2.0 - see [LICENSE](LICENSE) for details.
