@@ -1,6 +1,6 @@
-# Embedded XMPP Framework for Motion-Triggered Data Collection
+# Simple Machine-to-Machine Communication Framework
 
-Si Bawel is a C++ framework designed for embedded devices that enables machine-to-machine communication using the XMPP protocol. It implements motion-triggered data collection with local SQLite storage and XMPP-based distribution, optimized for resource-constrained environments.
+Si Bawel is a C++ framework for embedded devices that implements machine-to-machine communication using XMPP protocol with motion-triggered data collection and local SQLite storage.
 
 ## Why This Repository
 
