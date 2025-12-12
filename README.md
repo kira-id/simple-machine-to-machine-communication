@@ -1,18 +1,20 @@
-# Simple Machine-to-Machine Communication Framework
+# Embedded XMPP Framework for Motion-Triggered Data Collection
 
-Si Bawel is a lightweight C++ framework for embedded devices that enables machine-to-machine communication using XMPP protocol. It provides motion-triggered data collection with local SQLite storage and XMPP-based distribution, designed for resource-constrained environments.
+Si Bawel is a C++ framework designed for embedded devices that enables machine-to-machine communication using the XMPP protocol. It implements motion-triggered data collection with local SQLite storage and XMPP-based distribution, optimized for resource-constrained environments.
 
 ## Why This Repository
 
-This repository offers a practical solution for machine-to-machine communication on embedded devices:
+This repository provides a complete solution for machine-to-machine communication on embedded devices with these key features:
+
 - **XMPP-based communication**: Standardized protocol for reliable machine-to-machine messaging
-- **Motion-triggered data collection**: Efficient processing of only relevant motion events
-- **Local SQLite storage**: On-premise data handling without cloud dependencies
+- **Motion-triggered data collection**: Efficient processing of only relevant motion events from video streams
+- **Local SQLite storage**: On-premise data handling with two dedicated tables (metadata and properties)
 - **Embedded-friendly**: Optimized for low-power devices with minimal resource usage
+- **Concurrent processing**: Runs XMPP communication and motion detection in separate threads
 
 ## Background
 
-Si Bawel addresses scenarios where continuous data transmission is impractical due to bandwidth or power constraints. By focusing on motion-triggered events and using XMPP for communication, it provides an efficient solution for distributed device networks. The system combines SQLite for local storage with XMPP for machine-to-machine communication, creating a complete on-premise solution.
+Si Bawel addresses scenarios where continuous data transmission is impractical due to bandwidth or power constraints. By focusing on motion-triggered events and using XMPP for communication, it provides an efficient solution for distributed device networks. The system combines SQLite for local storage with XMPP for machine-to-machine communication, creating a complete on-premise solution that avoids cloud dependencies.
 
 ## Use Cases
 
@@ -99,7 +101,7 @@ The system uses XMPP for machine-to-machine communication with this message stru
 ## Development Progress
 
 - **XMPP client**: Full implementation for machine-to-machine communication
-- **Motion detection**: Basic image-based motion detection algorithm
+- **Motion detection**: Basic image-based motion detection algorithm using OpenCV
 - **Data storage**: SQLite database integration for metadata and properties
 - **Testing**: Unit tests for core functionality using Catch2 framework
 - **HTTP server**: Basic implementation (currently commented out in main code)
