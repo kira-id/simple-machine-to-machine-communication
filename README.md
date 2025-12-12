@@ -1,25 +1,25 @@
-# Embedded Motion-Triggered Data Collection and Distribution
+# Simple Machine-to-Machine Communication Framework
 
-Si Bawel is a lightweight C++ framework for embedded devices that captures, stores, and distributes motion-triggered images with minimal resource usage. It runs on-premise and uses XMPP for machine-to-machine communication, making it ideal for bandwidth-constrained environments.
+Si Bawel is a lightweight C++ framework for embedded devices that enables machine-to-machine communication using XMPP protocol. It provides motion-triggered data collection with local SQLite storage and XMPP-based distribution, designed for resource-constrained environments.
 
 ## Why This Repository
 
-This repository provides a practical solution for motion-triggered data collection on resource-limited devices:
-- **Bandwidth efficiency**: Only motion-detected images are processed and transmitted
-- **On-premise processing**: All data handling occurs locally, eliminating cloud dependencies
-- **Embedded-friendly**: Optimized for low-power devices like Raspberry Pi Zero W
-- **XMPP communication**: Standardized protocol for machine-to-machine messaging
+This repository offers a practical solution for machine-to-machine communication on embedded devices:
+- **XMPP-based communication**: Standardized protocol for reliable machine-to-machine messaging
+- **Motion-triggered data collection**: Efficient processing of only relevant motion events
+- **Local SQLite storage**: On-premise data handling without cloud dependencies
+- **Embedded-friendly**: Optimized for low-power devices with minimal resource usage
 
 ## Background
 
-Si Bawel addresses scenarios where continuous video recording is impractical due to storage, bandwidth, or power constraints. By focusing exclusively on motion-triggered events, it reduces resource usage while capturing relevant data. The system uses SQLite for local storage and XMPP for communication, providing a complete on-premise solution.
+Si Bawel addresses scenarios where continuous data transmission is impractical due to bandwidth or power constraints. By focusing on motion-triggered events and using XMPP for communication, it provides an efficient solution for distributed device networks. The system combines SQLite for local storage with XMPP for machine-to-machine communication, creating a complete on-premise solution.
 
 ## Use Cases
 
-- **Remote security monitoring**: Capture and transmit images only when motion is detected
-- **Wildlife research**: Monitor remote locations with minimal power consumption
-- **Industrial equipment monitoring**: Track machinery where motion indicates operational status
-- **IoT sensor networks**: Distribute motion-triggered data across device networks
+- **Remote monitoring systems**: Distribute motion-triggered alerts across device networks
+- **Industrial IoT**: Coordinate machinery status updates between embedded devices
+- **Security systems**: Transmit motion detection events to monitoring stations
+- **Research applications**: Collect and distribute sensor data in remote locations
 
 ## Quick Start
 
@@ -96,20 +96,20 @@ The system uses XMPP for machine-to-machine communication with this message stru
   - `start_date`: Data retrieval start time
   - `end_date`: Data retrieval end time
 
-## Current Implementation
+## Development Progress
 
-- **Motion detection**: Basic image-based motion detection
-- **Data storage**: SQLite database for metadata and properties
 - **XMPP client**: Full implementation for machine-to-machine communication
+- **Motion detection**: Basic image-based motion detection algorithm
+- **Data storage**: SQLite database integration for metadata and properties
+- **Testing**: Unit tests for core functionality using Catch2 framework
 - **HTTP server**: Basic implementation (currently commented out in main code)
-- **Testing**: Unit tests for core functionality
 
-## Limitations
+## What This Repository Not Yet Solved
 
-- **Single-device focus**: Not designed for multi-device coordination
-- **Basic motion detection**: Uses simple algorithms without advanced computer vision
-- **No cloud integration**: Designed for on-premise use only
-- **Limited HTTP features**: Web server functionality is minimal
+- **Multi-device coordination**: Currently focused on single-device operation
+- **Advanced motion detection**: Uses basic algorithms without computer vision techniques
+- **Cloud integration**: Designed exclusively for on-premise use
+- **HTTP server functionality**: Web server features are minimal and not fully integrated
 
 ## Contributing
 
