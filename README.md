@@ -1,4 +1,4 @@
-# On-Premise Motion-Triggered Data Distribution
+# Simple Machine-to-Machine Communication for Embedded Devices
 
 Si Bawel is a lightweight, on-premise solution for collecting, processing, and distributing motion-triggered data over local WiFi or the internet. Designed for resource-constrained devices like the Raspberry Pi Zero W, it captures and stores only motion-detected images, minimizing storage and bandwidth usage.
 
